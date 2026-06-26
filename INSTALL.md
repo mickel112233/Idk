@@ -1,27 +1,52 @@
-# ClawCraft Installation Guide
+# ClawCraft - Professional Minecraft Remake
 
-## How to play on Desktop
-1. Install dependencies: `npm install`
-2. Run in development: `npm run electron:dev`
-3. Build for production: `npm run electron:build` (This will create an executable in the `dist_electron` folder).
+ClawCraft is a high-performance, cross-platform voxel engine and game built from the ground up using TypeScript and Three.js.
 
-## How to make an APK for Mobile
-Since I am an AI, I cannot provide you with a pre-built `.apk` file directly, but you can generate one very easily using these steps:
+## 🚀 How to Run (Desktop)
+1. **Clone the repository.**
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+3. **Run in Development Mode:**
+   ```bash
+   npm run electron:dev
+   ```
+4. **Build for Desktop:**
+   ```bash
+   npm run electron:build
+   ```
+   The executable will be located in the `dist` or `dist_electron` folder.
 
-1. **Setup Environment**: Install [Android Studio](https://developer.android.com/studio) and the Android SDK.
-2. **Build the Project**: Run `npm run build` to generate the web files.
-3. **Sync Capacitor**: Run `npx cap sync android` to copy the files into the Android project.
-4. **Open in Android Studio**: Run `npx cap open android`.
-5. **Generate APK**:
-   - In Android Studio, go to **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
-   - Once finished, a notification will appear with a "locate" link to your `app-debug.apk`.
-6. **Install**: Copy this `.apk` to your phone and install it!
+## 📱 How to Build the APK (Mobile)
+To play ClawCraft on your Android device, follow these steps:
 
-## Features
-- Procedural world with Caves and Ores.
-- Trees and diverse terrain.
-- Building and breaking mechanics.
-- Passive and Hostile mobs.
-- Mobile touch controls (Virtual Joystick).
-- World auto-saving to local storage.
-- JavaScript Modding API.
+1. **Prerequisites**: Install [Android Studio](https://developer.android.com/studio) and ensure you have the Android SDK.
+2. **Build the Web Project**:
+   ```bash
+   npm run build
+   ```
+3. **Synchronize with Capacitor**:
+   ```bash
+   npx cap sync android
+   ```
+4. **Open in Android Studio**:
+   ```bash
+   npx cap open android
+   ```
+5. **Generate the APK**:
+   - Inside Android Studio, wait for the project to sync.
+   - Click **Build** -> **Build Bundle(s) / APK(s)** -> **Build APK(s)**.
+   - Once the build is complete, click the **Locate** link in the popup to find `app-debug.apk`.
+6. **Install on Phone**: Transfer the APK to your phone and install it (allow "Install from Unknown Sources").
+
+## 📂 Game Structure
+- **Modular Blocks**: Every block is defined in `src/world/blocks/` with its own `config.ts` and texture.
+- **World Saves**: Worlds are saved to LocalStorage prefixed by the world name.
+- **Multi-Platform**: A single codebase supports Web, Android, iOS, and Desktop.
+
+## 🎮 Gameplay Features
+- **Procedural Generation**: Infinite-like worlds with caves, ores, and forests.
+- **Survival System**: Health and Hunger bars.
+- **Entities**: Passive and hostile mobs with simple AI.
+- **Modding**: Built-in JavaScript API for adding new features.

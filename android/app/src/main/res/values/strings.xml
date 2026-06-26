@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">MinecraftClone</string>
-    <string name="title_activity_main">MinecraftClone</string>
-    <string name="package_name">com.minecraftclone.app</string>
-    <string name="custom_url_scheme">com.minecraftclone.app</string>
-</resources>

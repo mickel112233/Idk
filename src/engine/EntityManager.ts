@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { World } from '../world/World';
+import { Player } from '../player/Player';
 
 export enum EntityType {
     PASSIVE,
@@ -43,7 +44,9 @@ export class Entity {
         this.mesh.add(head);
     }
 
-    public update(delta: number, playerPos: THREE.Vector3) {
+    private lastAttackTime: number = 0;
+
+    public update(delta: number, playerPos: THREE.Vector3, player?: Player) {
         if (this.type === EntityType.PASSIVE) {
             // Wander randomly
             if (Math.random() < 0.01) {
@@ -52,9 +55,20 @@ export class Entity {
             }
         } else {
             // Chase player
-            const dir = new THREE.Vector3().subVectors(playerPos, this.mesh.position).normalize();
-            this.velocity.x = dir.x;
-            this.velocity.z = dir.z;
+            const dist = this.mesh.position.distanceTo(playerPos);
+            if (dist < 10) {
+                const dir = new THREE.Vector3().subVectors(playerPos, this.mesh.position).normalize();
+                this.velocity.x = dir.x;
+                this.velocity.z = dir.z;
+
+                // Attack player
+                if (dist < 1.5 && player && Date.now() - this.lastAttackTime > 1000) {
+                    player.takeDamage(2);
+                    this.lastAttackTime = Date.now();
+                }
+            } else {
+                this.velocity.set(0, 0, 0);
+            }
         }
 
         const nextPos = this.mesh.position.clone().add(this.velocity.clone().multiplyScalar(this.speed * delta));
@@ -97,7 +111,7 @@ export class EntityManager {
         this.scene.add(entity.mesh);
     }
 
-    public update(delta: number, playerPos: THREE.Vector3) {
-        this.entities.forEach(entity => entity.update(delta, playerPos));
+    public update(delta: number, playerPos: THREE.Vector3, player?: Player) {
+        this.entities.forEach(entity => entity.update(delta, playerPos, player));
     }
 }

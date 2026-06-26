@@ -38,6 +38,11 @@ export class WorldGenerator {
                 for (let y = 0; y < Chunk.HEIGHT; y++) {
                     const worldY = y;
 
+                    if (y === 0) {
+                        chunk.setBlock(x, y, z, BlockType.BEDROCK);
+                        continue;
+                    }
+
                     // Cave generation using 3D noise
                     const caveNoise = (this.noise3D(worldX / 15, worldY / 15, worldZ / 15) + 1) * 0.5;
                     const isCave = caveNoise > 0.7 && y < height - 5;
@@ -48,6 +53,13 @@ export class WorldGenerator {
                     }
 
                     if (y < height - 5) {
+                        // Gravel and Sand pockets
+                        const materialNoise = (this.noise3D(worldX / 10, worldY / 10, worldZ / 10) + 1) * 0.5;
+                        if (materialNoise > 0.8) {
+                            chunk.setBlock(x, y, z, BlockType.GRAVEL);
+                            continue;
+                        }
+
                         // Ore generation
                         const oreNoise = Math.random();
                         if (oreNoise < 0.01) {

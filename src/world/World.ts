@@ -3,6 +3,7 @@ import { Chunk } from './Chunk';
 import { WorldGenerator } from './WorldGenerator';
 import { voxelVertexShader, voxelFragmentShader } from '../engine/Shaders';
 import { TextureManager } from '../engine/TextureManager';
+import { Storage } from '../engine/Storage';
 
 export class World {
     private chunks: Map<string, Chunk> = new Map();
@@ -10,8 +11,11 @@ export class World {
     private material: THREE.ShaderMaterial;
     private generator: WorldGenerator;
     private textureManager: TextureManager;
+    private storage: Storage;
+    private worldName: string = 'default';
 
     constructor(scene: THREE.Scene) {
+        this.storage = new Storage();
         this.scene = scene;
         this.textureManager = new TextureManager();
         this.material = new THREE.ShaderMaterial({
@@ -30,13 +34,19 @@ export class World {
         return `${x},${z}`;
     }
 
-    public generateChunk(cx: number, cz: number) {
+    public setWorldName(name: string) {
+        this.worldName = name;
+    }
+
+    public async generateChunk(cx: number, cz: number) {
         const key = this.getChunkKey(cx, cz);
         if (this.chunks.has(key)) return;
 
         const chunk = new Chunk(cx * Chunk.SIZE, 0, cz * Chunk.SIZE);
 
-        const savedData = localStorage.getItem(`chunk_${key}`);
+        const storageKey = `world_${this.worldName}_chunk_${key}`;
+        const savedData = await this.storage.get(storageKey);
+
         if (savedData) {
             chunk.deserialize(savedData);
         } else {
@@ -47,8 +57,9 @@ export class World {
         this.chunks.set(key, chunk);
     }
 
-    private saveChunk(key: string, chunk: Chunk) {
-        localStorage.setItem(`chunk_${key}`, chunk.serialize());
+    private async saveChunk(key: string, chunk: Chunk) {
+        const storageKey = `world_${this.worldName}_chunk_${key}`;
+        await this.storage.set(storageKey, chunk.serialize());
     }
 
     private updateChunkMesh(chunk: Chunk, key: string) {
@@ -57,7 +68,7 @@ export class World {
             chunk.mesh.geometry.dispose();
         }
 
-        const geometry = chunk.generateMesh(this.textureManager);
+        const geometry = chunk.generateMesh(this.textureManager, (x, y, z) => this.getBlock(x, y, z));
         const mesh = new THREE.Mesh(geometry, this.material);
         const [cx, cz] = key.split(',').map(Number);
         mesh.position.set(cx * Chunk.SIZE, 0, cz * Chunk.SIZE);
@@ -97,9 +108,30 @@ export class World {
         return 0;
     }
 
-    public update(delta: number) {
+    public update(delta: number, playerPosition: THREE.Vector3) {
         this.material.uniforms.uTime.value += delta;
-        // Here we will handle chunk loading/unloading based on player position
+
+        const px = Math.floor(playerPosition.x / Chunk.SIZE);
+        const pz = Math.floor(playerPosition.z / Chunk.SIZE);
+        const viewDistance = 4;
+
+        for (let x = -viewDistance; x <= viewDistance; x++) {
+            for (let z = -viewDistance; z <= viewDistance; z++) {
+                this.generateChunk(px + x, pz + z);
+            }
+        }
+
+        // Unload far chunks
+        for (const [key, chunk] of this.chunks) {
+            const [cx, cz] = key.split(',').map(Number);
+            if (Math.abs(cx - px) > viewDistance + 1 || Math.abs(cz - pz) > viewDistance + 1) {
+                if (chunk.mesh) {
+                    this.scene.remove(chunk.mesh);
+                    chunk.mesh.geometry.dispose();
+                }
+                this.chunks.delete(key);
+            }
+        }
     }
 
     public getScene() {

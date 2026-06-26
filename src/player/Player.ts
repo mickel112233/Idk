@@ -13,6 +13,10 @@ export class Player {
     private gravity: number = 15.0;
     private canJump: boolean = false;
 
+    private health: number = 20;
+    private hunger: number = 20;
+    private hungerTimer: number = 0;
+
     private moveForward: boolean = false;
     private moveBackward: boolean = false;
     private moveLeft: boolean = false;
@@ -96,12 +100,30 @@ export class Player {
         this.selectedBlock = type;
     }
 
+    public getPosition(): THREE.Vector3 {
+        return this.camera.position;
+    }
+
     public setJoystickInput(x: number, y: number) {
         this.joystickInput = { x, y };
     }
 
+    public takeDamage(amount: number) {
+        this.health = Math.max(0, this.health - amount);
+    }
+
     public update(delta: number) {
         if (document.pointerLockElement !== document.body && !('ontouchstart' in window)) return;
+
+        // Survival mechanics
+        this.hungerTimer += delta;
+        if (this.hungerTimer > 30) { // Lose 1 hunger every 30 seconds
+            this.hunger = Math.max(0, this.hunger - 1);
+            this.hungerTimer = 0;
+            if (this.hunger === 0) {
+                this.takeDamage(1);
+            }
+        }
 
         this.velocity.x -= this.velocity.x * 10.0 * delta;
         this.velocity.z -= this.velocity.z * 10.0 * delta;

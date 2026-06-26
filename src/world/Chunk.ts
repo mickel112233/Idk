@@ -43,7 +43,7 @@ export class Chunk {
         }
     }
 
-    public generateMesh(textureManager: TextureManager): THREE.BufferGeometry {
+    public generateMesh(textureManager: TextureManager, getGlobalBlock: (x: number, y: number, z: number) => BlockType): THREE.BufferGeometry {
         const vertices: number[] = [];
         const normals: number[] = [];
         const uvs: number[] = [];
@@ -54,7 +54,7 @@ export class Chunk {
                 for (let x = 0; x < Chunk.SIZE; x++) {
                     const block = this.getBlock(x, y, z);
                     if (block !== BlockType.AIR) {
-                        this.addBlockToMesh(x, y, z, vertices, normals, uvs, indices, block, textureManager);
+                        this.addBlockToMesh(x, y, z, vertices, normals, uvs, indices, block, textureManager, getGlobalBlock);
                     }
                 }
             }
@@ -69,7 +69,7 @@ export class Chunk {
         return geometry;
     }
 
-    private addBlockToMesh(x: number, y: number, z: number, vertices: number[], normals: number[], uvs: number[], indices: number[], type: number, textureManager: TextureManager) {
+    private addBlockToMesh(x: number, y: number, z: number, vertices: number[], normals: number[], uvs: number[], indices: number[], type: number, textureManager: TextureManager, getGlobalBlock: (x: number, y: number, z: number) => BlockType) {
         const faces = [
             { dir: [1, 0, 0], corners: [[1, 1, 1], [1, 1, 0], [1, 0, 1], [1, 0, 0]] },
             { dir: [-1, 0, 0], corners: [[0, 1, 0], [0, 1, 1], [0, 0, 0], [0, 0, 1]] },
@@ -80,8 +80,18 @@ export class Chunk {
         ];
 
         for (const face of faces) {
-            const neighbor = this.getBlock(x + face.dir[0], y + face.dir[1], z + face.dir[2]);
-            if (neighbor === BlockType.AIR) {
+            const nx = x + face.dir[0];
+            const ny = y + face.dir[1];
+            const nz = z + face.dir[2];
+
+            let neighbor: BlockType;
+            if (nx < 0 || nx >= Chunk.SIZE || ny < 0 || ny >= Chunk.HEIGHT || nz < 0 || nz >= Chunk.SIZE) {
+                neighbor = getGlobalBlock(this.position.x + nx, ny, this.position.z + nz);
+            } else {
+                neighbor = this.getBlock(nx, ny, nz);
+            }
+
+            if (neighbor === BlockType.AIR || neighbor === BlockType.WATER && type !== BlockType.WATER) {
                 const ndx = vertices.length / 3;
                 for (const corner of face.corners) {
                     vertices.push(x + corner[0], y + corner[1], z + corner[2]);

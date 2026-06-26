@@ -5,6 +5,9 @@ export class UI {
 
     private onBlockSelect: (type: number) => void = () => {};
 
+    private healthDisplay: HTMLDivElement | null = null;
+    private foodDisplay: HTMLDivElement | null = null;
+
     constructor() {
         this.container = document.createElement('div');
         this.container.id = 'ui-container';
@@ -106,17 +109,27 @@ export class UI {
         stats.style.gap = '20px';
         stats.style.pointerEvents = 'none';
 
-        const health = document.createElement('div');
-        health.innerHTML = '❤️'.repeat(10);
-        health.style.fontSize = '20px';
+        this.healthDisplay = document.createElement('div');
+        this.healthDisplay.style.fontSize = '20px';
 
-        const food = document.createElement('div');
-        food.innerHTML = '🍖'.repeat(10);
-        food.style.fontSize = '20px';
+        this.foodDisplay = document.createElement('div');
+        this.foodDisplay.style.fontSize = '20px';
 
-        stats.appendChild(health);
-        stats.appendChild(food);
+        stats.appendChild(this.healthDisplay);
+        stats.appendChild(this.foodDisplay);
         this.container.appendChild(stats);
+        this.updateStats(20, 20);
+    }
+
+    public updateStats(health: number, hunger: number) {
+        if (this.healthDisplay) {
+            const hearts = Math.ceil(health / 2);
+            this.healthDisplay.innerHTML = '❤️'.repeat(hearts);
+        }
+        if (this.foodDisplay) {
+            const meats = Math.ceil(hunger / 2);
+            this.foodDisplay.innerHTML = '🍖'.repeat(meats);
+        }
     }
 
     private createHotbar() {
@@ -164,6 +177,49 @@ export class UI {
 
     public setOnBlockSelect(callback: (type: number) => void) {
         this.onBlockSelect = callback;
+    }
+
+    public createMainMenu(onStart: (worldName: string) => void) {
+        const menu = document.createElement('div');
+        menu.id = 'main-menu';
+        menu.style.position = 'fixed';
+        menu.style.top = '0';
+        menu.style.left = '0';
+        menu.style.width = '100%';
+        menu.style.height = '100%';
+        menu.style.backgroundColor = '#222';
+        menu.style.display = 'flex';
+        menu.style.flexDirection = 'column';
+        menu.style.justifyContent = 'center';
+        menu.style.alignItems = 'center';
+        menu.style.zIndex = '2000';
+        menu.style.pointerEvents = 'auto';
+
+        const title = document.createElement('h1');
+        title.textContent = 'ClawCraft';
+        title.style.color = 'white';
+        title.style.fontSize = '80px';
+        title.style.marginBottom = '50px';
+        menu.appendChild(title);
+
+        const worldInput = document.createElement('input');
+        worldInput.placeholder = 'World Name';
+        worldInput.style.padding = '10px';
+        worldInput.style.marginBottom = '20px';
+        worldInput.value = 'My World';
+        menu.appendChild(worldInput);
+
+        const startButton = document.createElement('button');
+        startButton.textContent = 'Single Player';
+        startButton.style.padding = '15px 40px';
+        startButton.style.fontSize = '24px';
+        startButton.onclick = () => {
+            menu.remove();
+            onStart(worldInput.value);
+        };
+        menu.appendChild(startButton);
+
+        this.container.appendChild(menu);
     }
 
     private createSplashScreen() {

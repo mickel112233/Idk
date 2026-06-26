@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { BlockRegistry } from '../world/blocks/registry';
 
 export class TextureManager {
     private textureLoader: THREE.TextureLoader = new THREE.TextureLoader();
@@ -15,37 +16,20 @@ export class TextureManager {
         canvas.height = size;
         const ctx = canvas.getContext('2d')!;
 
-        // Fill with colors representing different blocks in a 4x4 grid
-        const colors = [
-            '#888888', // stone
-            '#8B4513', // dirt
-            '#228B22', // grass
-            '#A0522D', // wood
-            '#006400', // leaves
-            '#1E90FF', // water
-            '#444444', // coal ore
-            '#D2B48C', // iron ore
-            '#FFD700', // gold ore
-            '#00FFFF', // diamond ore
-            '#777777', // cobblestone
-            '#D2B48C', // planks
-        ];
-
         const tileSize = size / 4;
-        for (let i = 0; i < colors.length; i++) {
+        BlockRegistry.forEach((block, i) => {
             const x = (i % 4) * tileSize;
             const y = Math.floor(i / 4) * tileSize;
-            ctx.fillStyle = colors[i];
+            ctx.fillStyle = block.color;
             ctx.fillRect(x, y, tileSize, tileSize);
 
-            // Add some "noise" to make it look pixelated
             for (let px = 0; px < tileSize; px += 4) {
                 for (let py = 0; py < tileSize; py += 4) {
                     ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.2})`;
                     ctx.fillRect(x + px, y + py, 4, 4);
                 }
             }
-        }
+        });
 
         this.atlas = new THREE.CanvasTexture(canvas);
         this.atlas.magFilter = THREE.NearestFilter;

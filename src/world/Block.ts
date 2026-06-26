@@ -11,7 +11,11 @@ export enum BlockType {
     GOLD_ORE = 9,
     DIAMOND_ORE = 10,
     COBBLESTONE = 11,
-    PLANKS = 12
+    PLANKS = 12,
+    GLASS = 13,
+    SAND = 14,
+    GRAVEL = 15,
+    BEDROCK = 16
 }
 
 export interface Block {
